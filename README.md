@@ -1,14 +1,52 @@
-# Market Sentiment Engine
+# Market Sentiment Engine (MERN Stack)
 
-A natural language processing pipeline designed to analyze real-time financial news headlines and quantify market sentiment. This tool helps identify broader market trends and shifts in investor confidence by converting qualitative news into actionable quantitative metrics.
+A full-stack **MERN (MongoDB, Express.js, React, Node.js)** financial NLP web application that analyzes real-time stock market news headlines and quantifies market sentiment using **VADER** enhanced with a curated financial signal lexicon.
 
 ## Features
-* **Real-Time Data Extraction:** Integrates with the Finnhub API to fetch the latest financial headlines for specific stock tickers.
-* **NLP Sentiment Scoring:** Utilizes the VADER (Valence Aware Dictionary and sEntiment Reasoner) library to calculate compound polarity scores (Positive, Negative, Neutral).
-* **Automated Reporting:** Aggregates sentiment data and exports it into a structured CSV format for further dashboarding or time-series analysis according to the present requirement.
+
+- **Real-Time Financial News & Sentiment Pipeline:** Fetches live ticker headlines from Finnhub (with automatic multi-day demo fallback when no API key is set) and computes `compound`, `positive`, `neutral`, and `negative` polarity scores.
+- **Interactive Analytics Dashboard:** KPI sentiment gauge, bullish/bearish split bar, daily sentiment momentum area chart, and polarity distribution donut chart.
+- **Live NLP Headline Lab:** Test any custom financial headline or earnings call excerpt to inspect polarity scores and detected financial signal keywords.
+- **MongoDB Persistence:** Stores saved stock watchlists and historical sentiment scans in MongoDB Atlas (with seamless in-memory fallback for zero-config previews).
+- **One-Click CSV Reporting:** Exports scored headlines and polarity metrics directly to CSV via `/api/sentiment/export`.
 
 ## Tech Stack
-* **Python 3.x**
-* **VADER Sentiment** (NLP)
-* **Pandas** (Data Manipulation)
-* **Requests** (API Integration)
+
+- **MongoDB & Mongoose:** Watchlist and scan history persistence (`server/models/`)
+- **Express.js & Node.js:** REST API + Vercel Serverless Functions (`server/`, `api/index.js`)
+- **React & Vite:** Interactive fintech dashboard with Recharts & Lucide icons (`client/`)
+- **NLP:** `vader-sentiment` + financial domain lexicon weighting
+
+## Local Development
+
+```bash
+npm run install:all
+cp .env.example .env
+npm run dev
+```
+
+- Frontend: `http://localhost:5173`
+- Backend API: `http://localhost:5001/api/health`
+
+## Deploy to Vercel
+
+1. Push this repository to GitHub.
+2. Import the repository into [Vercel](https://vercel.com/new).
+3. Add optional Environment Variables in Vercel Project Settings:
+   - `MONGODB_URI` — MongoDB Atlas connection string
+   - `FINNHUB_API_KEY` — Free API key from [finnhub.io](https://finnhub.io)
+4. Click **Deploy** — Vercel automatically builds `client/dist` and deploys `/api/*` as serverless Node.js functions using `vercel.json`.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Service, database, and news source status |
+| `GET` | `/api/sentiment?ticker=AAPL&days=14` | Fetch & score ticker news with timeline and KPIs |
+| `POST` | `/api/sentiment/analyze-text` | Score custom text (`{ "text": "..." }`) |
+| `GET` | `/api/sentiment/history` | List recent sentiment scans |
+| `DELETE` | `/api/sentiment/history/:id` | Delete a scan record |
+| `GET` | `/api/sentiment/export?ticker=AAPL&days=14` | Download RFC-4180 CSV report |
+| `GET` | `/api/watchlist` | List saved watchlist tickers |
+| `POST` | `/api/watchlist` | Save or update a ticker in watchlist |
+| `DELETE` | `/api/watchlist/:symbol` | Remove a ticker from watchlist |

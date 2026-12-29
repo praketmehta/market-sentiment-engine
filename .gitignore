@@ -1,0 +1,9 @@
+node_modules
+client/node_modules
+client/dist
+.env
+.env.local
+.vercel
+.DS_Store
+*.log
+market_sentiment_output.csv
